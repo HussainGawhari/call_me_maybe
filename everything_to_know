@@ -1,0 +1,570 @@
+# Everything to Know About "Call Me Maybe" - AI Function Calling System
+
+## Project Overview
+
+**Call Me Maybe** is a sophisticated Python application that demonstrates AI function calling capabilities. It uses Large Language Models (LLMs) to automatically determine which functions to execute based on natural language prompts, and extracts the appropriate parameters for those functions.
+
+### What It Does
+
+The system reads:
+1. **Function Definitions**: A JSON file describing available functions with their parameters
+2. **User Prompts**: A JSON file containing natural language requests
+
+It then:
+1. Sends each prompt to an LLM along with the available functions
+2. The LLM decides which function to call and what parameters to use
+3. Extracts and validates the function call
+4. Saves the results to a JSON output file
+
+### Real-World Analogy
+
+Imagine you're a receptionist at a company. Customers call and ask for various things:
+- "What's the weather like?"
+- "Add these two numbers"
+- "Greet John for me"
+
+Instead of handling these yourself, you have a list of available services (functions) and you intelligently route each request to the appropriate service with the correct parameters.
+
+## How It Works - Technical Deep Dive
+
+### Architecture Overview
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   User Prompts  │───▶│      LLM        │───▶│ Function Calls  │
+│    (JSON)       │    │  (GPT-4o-mini)  │    │   (Validated)   │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│ Function Defs   │    │   Available     │    │   Output JSON   │
+│    (JSON)       │    │   Functions     │    │   Results       │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+### Core Components Explained
+
+#### 1. Data Models (`src/models/`)
+
+**FunctionDefinitions**: Represents the available functions
+```python
+class FunctionDefinition:
+    name: str           # e.g., "get_weather"
+    description: str    # e.g., "Get weather for a city"
+    parameters: dict    # Parameter specifications
+```
+
+**PromptRequest**: Individual user prompts
+```python
+class PromptRequest:
+    prompt: str         # e.g., "What's the weather in Tokyo?"
+```
+
+**FunctionCall**: The result of LLM processing
+```python
+class FunctionCall:
+    name: str           # Selected function name
+    arguments: dict     # Extracted parameters
+```
+
+#### 2. Input/Output Manager (`src/io_manager.py`)
+
+Handles all file operations:
+- Loading JSON files with validation
+- Converting between JSON and Python objects
+- Saving results with proper formatting
+
+#### 3. LLM Integration (`src/llm/`)
+
+**LLMWrapper**: Interfaces with OpenAI API
+- Sends prompts with function definitions as "tools"
+- Uses `tool_choice="auto"` to let LLM decide
+- Handles API errors and retries
+
+**ConstrainedDecoder**: Parses LLM responses
+- Extracts function calls from OpenAI's tool_calls format
+- Handles JSON parsing of arguments
+- Validates response structure
+
+#### 4. Engine (`src/engine/`)
+
+**FunctionSelector**: Main orchestration
+- Combines LLM and function definitions
+- Calls LLM with tools
+- Returns structured function calls
+
+**ArgumentExtractor**: Validation layer
+- Checks if called function exists
+- Validates required parameters are present
+- Performs basic type checking
+
+#### 5. CLI (`src/cli.py`)
+
+Command-line interface using Click library:
+- Parses command-line arguments
+- Orchestrates the entire pipeline
+- Handles errors gracefully
+- Provides verbose logging
+
+### Data Flow in Detail
+
+1. **Initialization**
+   ```python
+   # Load function definitions
+   functions = io_manager.load_function_definitions("functions.json")
+
+   # Load user prompts
+   prompts = io_manager.load_prompt_requests("prompts.json")
+
+   # Initialize LLM and processors
+   llm = LLMWrapper(api_key="...")
+   selector = FunctionSelector(llm, functions)
+   validator = ArgumentExtractor(functions)
+   ```
+
+2. **Processing Each Prompt**
+   ```python
+   for prompt in prompts:
+       # Step 1: LLM decides which function to call
+       raw_call = selector.select_function(prompt.prompt)
+
+       # Step 2: Validate the call
+       validated_call = validator.validate_and_extract(raw_call)
+
+       # Step 3: Store result
+       results.append({
+           "prompt": prompt.prompt,
+           "function_call": validated_call
+       })
+   ```
+
+3. **Output Generation**
+   ```python
+   io_manager.save_results(results, "output.json")
+   ```
+
+## Installation & Setup
+
+### Prerequisites
+- Python 3.11 or higher
+- OpenAI API key
+- `uv` package manager (recommended)
+
+### Step-by-Step Setup
+
+1. **Install uv** (if not already installed):
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+2. **Navigate to project directory**:
+   ```bash
+   cd call-me-maybe
+   ```
+
+3. **Install dependencies**:
+   ```bash
+   uv sync
+   ```
+
+4. **Set API key**:
+   ```bash
+   export OPENAI_API_KEY="your-openai-api-key-here"
+   ```
+
+5. **Verify installation**:
+   ```bash
+   uv run python -m src --help
+   ```
+
+## Usage Guide
+
+### Basic Command
+
+```bash
+uv run python -m src \
+  --functions-definition data/input/functions_definition.json \
+  --input data/input/function_calling_test.json \
+  --output data/output/function_calls.json
+```
+
+### All Command Options
+
+| Option | Description | Required | Default |
+|--------|-------------|----------|---------|
+| `--functions-definition` | Path to function definitions JSON | Yes | - |
+| `--input` | Path to input prompts JSON | Yes | - |
+| `--output` | Path for output results JSON | Yes | - |
+| `--model` | OpenAI model name | No | `gpt-4o-mini` |
+| `--api-key` | OpenAI API key | No | Uses `OPENAI_API_KEY` env var |
+| `--verbose, -v` | Enable detailed logging | No | Disabled |
+
+### Input File Formats
+
+#### Function Definitions File
+
+```json
+[
+  {
+    "name": "get_weather",
+    "description": "Get current weather for a city",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "The city name"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["celsius", "fahrenheit"],
+          "description": "Temperature unit"
+        }
+      },
+      "required": ["city"]
+    }
+  }
+]
+```
+
+**Key Points:**
+- Functions are defined as an array
+- Each function has `name`, `description`, and `parameters`
+- Parameters follow JSON Schema format
+- `required` specifies mandatory parameters
+
+#### Input Prompts File
+
+```json
+[
+  {
+    "prompt": "What's the weather like in Tokyo today?"
+  },
+  {
+    "prompt": "Can you add 15 and 27 for me?"
+  }
+]
+```
+
+**Key Points:**
+- Prompts are an array of objects
+- Each object has a `prompt` field with the user's request
+
+### Output Format
+
+```json
+[
+  {
+    "prompt": "What's the weather like in Tokyo today?",
+    "function_call": {
+      "name": "get_weather",
+      "arguments": {
+        "city": "Tokyo"
+      }
+    }
+  },
+  {
+    "prompt": "Can you add 15 and 27 for me?",
+    "function_call": {
+      "name": "add_numbers",
+      "arguments": {
+        "a": 15,
+        "b": 27
+      }
+    }
+  }
+]
+```
+
+**Error Cases:**
+```json
+{
+  "prompt": "Some invalid prompt",
+  "error": "No function call generated"
+}
+```
+
+## Understanding the AI Function Calling Process
+
+### How LLMs Make Function Calls
+
+1. **Tool Definition**: Functions are presented to the LLM as "tools"
+2. **Prompt Analysis**: LLM analyzes the user's natural language
+3. **Function Selection**: LLM chooses the most appropriate tool
+4. **Parameter Extraction**: LLM fills in the required parameters
+5. **Structured Response**: Returns a structured function call
+
+### Example LLM Interaction
+
+**User Prompt**: "What's the weather in Paris in Celsius?"
+
+**Available Tools**:
+- `get_weather(city: string, unit?: string)`
+
+**LLM Thought Process**:
+- User wants weather information
+- "Paris" is the city
+- "Celsius" specifies the unit
+- Call `get_weather` with `city="Paris"` and `unit="celsius"`
+
+**LLM Response**:
+```json
+{
+  "tool_calls": [
+    {
+      "function": {
+        "name": "get_weather",
+        "arguments": "{\"city\": \"Paris\", \"unit\": \"celsius\"}"
+      }
+    }
+  ]
+}
+```
+
+### Validation Process
+
+After LLM responds, the system validates:
+
+1. **Function Exists**: Is `get_weather` in our function list?
+2. **Parameters Valid**: Are `city` and `unit` correct types?
+3. **Required Params**: Is `city` provided (it's required)?
+4. **Type Checking**: Is `city` a string, `unit` a valid enum value?
+
+## Examples & Use Cases
+
+### Example 1: Weather Service
+
+**Function Definition**:
+```json
+{
+  "name": "get_weather",
+  "description": "Get weather for a city",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "city": {"type": "string"},
+      "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}
+    },
+    "required": ["city"]
+  }
+}
+```
+
+**Input Prompts**:
+```json
+[
+  {"prompt": "What's the weather in Tokyo?"},
+  {"prompt": "Tell me the temperature in Paris in Celsius"},
+  {"prompt": "How's the weather in New York in Fahrenheit?"}
+]
+```
+
+**Expected Output**:
+```json
+[
+  {
+    "prompt": "What's the weather in Tokyo?",
+    "function_call": {"name": "get_weather", "arguments": {"city": "Tokyo"}}
+  },
+  {
+    "prompt": "Tell me the temperature in Paris in Celsius",
+    "function_call": {"name": "get_weather", "arguments": {"city": "Paris", "unit": "celsius"}}
+  }
+]
+```
+
+### Example 2: Math Operations
+
+**Function Definition**:
+```json
+{
+  "name": "add_numbers",
+  "description": "Add two numbers",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "a": {"type": "number"},
+      "b": {"type": "number"}
+    },
+    "required": ["a", "b"]
+  }
+}
+```
+
+**Input Prompt**: "What is 42 plus 58?"
+
+**Expected Output**:
+```json
+{
+  "prompt": "What is 42 plus 58?",
+  "function_call": {
+    "name": "add_numbers",
+    "arguments": {"a": 42, "b": 58}
+  }
+}
+```
+
+## Error Handling & Troubleshooting
+
+### Common Errors
+
+#### 1. API Key Issues
+**Error**: `ValueError: OpenAI API key not provided`
+
+**Solution**:
+```bash
+export OPENAI_API_KEY="sk-your-key-here"
+```
+
+#### 2. Invalid JSON Files
+**Error**: `InvalidJSONError: Invalid JSON in functions_definition.json`
+
+**Solutions**:
+- Check JSON syntax with a validator
+- Ensure proper quotes and commas
+- Verify file encoding is UTF-8
+
+#### 3. Missing Required Parameters
+**Error**: `ValidationError: Missing required parameters: {'city'}`
+
+**Cause**: LLM didn't extract all required parameters
+
+**Handling**: System logs error and continues with next prompt
+
+#### 4. Unknown Functions
+**Error**: `ValidationError: Unknown function: get_stock_price`
+
+**Cause**: LLM hallucinated a function that doesn't exist
+
+**Handling**: Only functions defined in the input file are accepted
+
+### Debugging Tips
+
+1. **Enable verbose logging**:
+   ```bash
+   uv run python -m src --verbose [other options]
+   ```
+
+2. **Check intermediate results** by examining the output JSON
+
+3. **Test with simple prompts** first to verify basic functionality
+
+4. **Validate input files** with online JSON validators
+
+## Advanced Features & Customization
+
+### Using Different Models
+
+```bash
+# Use GPT-4 for potentially better accuracy
+uv run python -m src --model gpt-4 [other options]
+
+# Use GPT-3.5-turbo for cost savings
+uv run python -m src --model gpt-3.5-turbo [other options]
+```
+
+### Custom Validation
+
+The `ArgumentExtractor` can be extended for custom validation logic:
+
+```python
+def _validate_custom_rules(self, function_call: FunctionCall) -> None:
+    if function_call.name == "get_weather":
+        city = function_call.arguments.get("city", "")
+        if len(city) < 2:
+            raise ValidationError("City name too short")
+```
+
+### Batch Processing Optimization
+
+For large numbers of prompts, consider:
+- Implementing rate limiting
+- Using async processing
+- Caching function definitions
+
+## Development & Testing
+
+### Running Tests
+
+```bash
+# Install test dependencies
+uv sync --dev
+
+# Run tests
+uv run pytest
+```
+
+### Code Quality
+
+```bash
+# Format code
+uv run ruff format .
+
+# Lint code
+uv run ruff check .
+
+# Type checking
+uv run mypy .
+```
+
+### Adding New Features
+
+1. **New LLM Provider**: Extend `LLMWrapper` for other providers
+2. **New Validation Rules**: Modify `ArgumentExtractor`
+3. **New Output Formats**: Update `IOManager` and output models
+
+## Performance Considerations
+
+### API Costs
+- GPT-4o-mini: ~$0.0015 per 1K tokens
+- GPT-4: ~$0.03 per 1K tokens
+- Monitor usage in OpenAI dashboard
+
+### Speed Optimization
+- Process prompts in batches if API supports it
+- Cache function definitions
+- Use streaming responses for large outputs
+
+### Reliability
+- Implement retry logic for API failures
+- Add timeout handling
+- Use exponential backoff for rate limits
+
+## Limitations & Future Improvements
+
+### Current Limitations
+- Only supports OpenAI models
+- Basic parameter type validation
+- No support for function chaining
+- Requires internet connection
+
+### Potential Enhancements
+- Support for multiple LLM providers
+- Advanced parameter validation with JSON Schema
+- Function call chaining (output of one function as input to another)
+- Caching and offline mode
+- Web interface
+- Plugin system for custom functions
+
+## Learning Outcomes
+
+This project demonstrates:
+- **AI Integration**: How to use LLMs in applications
+- **API Design**: Building clean, modular Python APIs
+- **Data Validation**: Ensuring data integrity
+- **Error Handling**: Robust error management
+- **CLI Development**: Building user-friendly command-line tools
+- **JSON Processing**: Working with structured data
+- **Type Safety**: Using Python type hints effectively
+
+## Conclusion
+
+"Call Me Maybe" is more than just a function calling system—it's a comprehensive example of modern AI application development. It showcases how to:
+
+1. Design modular, maintainable Python applications
+2. Integrate AI capabilities into traditional software
+3. Handle complex data transformations
+4. Build robust, user-friendly tools
+5. Implement proper error handling and validation
+
+The principles learned here can be applied to build sophisticated AI-powered applications across various domains.

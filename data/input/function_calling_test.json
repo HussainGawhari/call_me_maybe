@@ -1,0 +1,20 @@
+[
+  {
+    "prompt": "What's the weather like in Tokyo today?"
+  },
+  {
+    "prompt": "Can you add 15 and 27 for me?"
+  },
+  {
+    "prompt": "Please greet John formally"
+  },
+  {
+    "prompt": "What's 42 plus 58?"
+  },
+  {
+    "prompt": "Say hello to Sarah in a casual way"
+  },
+  {
+    "prompt": "Tell me the weather in Paris in Celsius"
+  }
+]

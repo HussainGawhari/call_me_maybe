@@ -1,0 +1,58 @@
+[
+  {
+    "name": "get_weather",
+    "description": "Get the current weather for a city",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "The city name"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["celsius", "fahrenheit"],
+          "description": "Temperature unit"
+        }
+      },
+      "required": ["city"]
+    }
+  },
+  {
+    "name": "add_numbers",
+    "description": "Add two numbers together",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "number",
+          "description": "First number"
+        },
+        "b": {
+          "type": "number",
+          "description": "Second number"
+        }
+      },
+      "required": ["a", "b"]
+    }
+  },
+  {
+    "name": "greet_person",
+    "description": "Greet a person by name",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The person's name"
+        },
+        "style": {
+          "type": "string",
+          "enum": ["formal", "casual"],
+          "description": "Greeting style"
+        }
+      },
+      "required": ["name"]
+    }
+  }
+]
