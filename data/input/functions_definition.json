@@ -8,11 +8,6 @@
         "city": {
           "type": "string",
           "description": "The city name"
-        },
-        "unit": {
-          "type": "string",
-          "enum": ["celsius", "fahrenheit"],
-          "description": "Temperature unit"
         }
       },
       "required": ["city"]
@@ -20,39 +15,20 @@
   },
   {
     "name": "add_numbers",
-    "description": "Add two numbers together",
+    "description": "Add two numbers",
     "parameters": {
       "type": "object",
       "properties": {
         "a": {
-          "type": "number",
-          "description": "First number"
+          "type": "integer",
+          "description": "The first number"
         },
         "b": {
-          "type": "number",
-          "description": "Second number"
+          "type": "integer",
+          "description": "The second number"
         }
       },
       "required": ["a", "b"]
-    }
-  },
-  {
-    "name": "greet_person",
-    "description": "Greet a person by name",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The person's name"
-        },
-        "style": {
-          "type": "string",
-          "enum": ["formal", "casual"],
-          "description": "Greeting style"
-        }
-      },
-      "required": ["name"]
     }
   }
 ]

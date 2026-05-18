@@ -1,61 +1,110 @@
-# Call Me Maybe - AI Function Calling System
+# Call Me Maybe - Local SDK Function Calling System
 
-A Python application that uses Large Language Models (LLMs) to automatically determine which functions to call based on natural language prompts, and extract the appropriate parameters.
+`call-me-maybe` is a local Python tool that uses a provided SDK-based language model to select a function and extract parameters from natural language prompts.
 
-## Features
+## Overview
 
-- **Function Definition Loading**: Load function definitions from JSON files
-- **LLM Integration**: Uses OpenAI's GPT models for function selection
-- **Parameter Extraction**: Automatically extracts and validates function parameters
-- **Batch Processing**: Process multiple prompts in a single run
-- **Error Handling**: Comprehensive error handling and validation
-- **CLI Interface**: Command-line interface with flexible options
+The project is designed to run entirely locally using the provided `llm_sdk` package. It does not use external LLM APIs, high-level frameworks, or heuristic string matching to choose the function.
+
+## Key Features
+
+- Local SDK-based LLM inference only
+- Token-level constrained decoding for function selection and argument extraction
+- JSON-safe generation of parameter values
+- Validation against function parameter schemas
+- CLI-driven batch processing
+- Graceful error handling for invalid prompts or schema mismatch
 
 ## Installation
 
 ### Prerequisites
 
 - Python 3.11+
-- OpenAI API key
+- Local workspace root containing `llm_sdk`
 
 ### Setup
 
-1. Clone or download the project
-2. Install dependencies:
+1. Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+2. Install the project dependencies using Hatchling-compatible tooling:
 
 ```bash
 uv sync
 ```
 
-3. Set your OpenAI API key:
-
-```bash
-export OPENAI_API_KEY="your-api-key-here"
-```
-
 ## Usage
 
-### Basic Usage
+Default execution uses input from `data/input/` and writes output to `data/output/`:
+
+```bash
+uv run python -m src
+```
+
+You can also specify custom file paths:
 
 ```bash
 uv run python -m src \
-  --functions-definition data/input/functions_definition.json \
-  --input data/input/function_calling_test.json \
-  --output data/output/function_calls.json
+  --functions_definition data/input/functions_definition.json \
+  --input data/input/function_calling_tests.json \
+  --output data/output/function_calls.json \
+  --model-name Qwen/Qwen3-0.6B \
+  --device cpu
 ```
 
-### Command Line Options
+### CLI Options
 
-- `--functions-definition`: Path to JSON file containing function definitions (required)
-- `--input`: Path to JSON file containing prompts to process (required)
-- `--output`: Path where results will be saved (required)
-- `--model`: OpenAI model to use (default: gpt-4o-mini)
-- `--api-key`: OpenAI API key (can also be set via OPENAI_API_KEY env var)
-- `--verbose, -v`: Enable verbose logging
+- `--functions-definition`: Path to JSON file with function metadata
+- `--input`: Path to prompt input JSON
+- `--output`: Path to save results
+- `--model-name`: Local SDK model identifier
+- `--device`: Execution device (`cpu`, `cuda`, `mps`)
+- `--verbose`, `-v`: Enable debug logging
 
-### Input File Formats
+## Algorithm Explanation
 
-#### Function Definitions (`functions_definition.json`)
+1. Load function definitions and prompt requests.
+2. For each prompt, use the local SDK to generate a function name from the available list.
+3. The function name generation is token-level constrained so that only valid function name continuations are allowed.
+4. For each required parameter, the decoder generates a JSON value one token at a time.
+5. Every generated token is validated against a JSON prefix grammar before being accepted.
+6. Once a complete JSON value is produced, it is parsed and validated against the parameter schema.
+7. The final result is written as a JSON object containing the prompt, selected function name, and arguments.
+
+## Design Decisions
+
+- `LLMWrapper` interacts only with the public SDK methods: `encode()`, `decode()`, and `get_logits_from_input_ids()`.
+- No OpenAI or external API packages are used in the user-facing code.
+- Function selection is driven by the model, not by keyword heuristics or regex matching.
+- The decoder enforces JSON validity on every generated token to prevent spontaneous or malformed output.
+- Arguments are produced with a strong schema bias by using the known parameter types during generation.
+
+## Performance Analysis
+
+- Accuracy: The model is guided by constrained generation, which improves the probability of a valid function name and valid JSON argument values.
+- Speed: Local greedy decoding is used for generation. It is slower than a direct API call but keeps all computation local and deterministic.
+- Reliability: The system catches and reports generation failures, schema mismatches, and invalid JSON.
+
+## Challenges Faced
+
+- Replacing external API-based function calling with a local SDK required building a token-level decoder.
+- Ensuring the model did not rely on unstructured text output meant the decoder had to validate JSON prefixes continuously.
+- Balancing flexibility and safety required a simple but robust prefix validator for JSON values.
+
+## Testing Strategy
+
+- Validate all JSON input/output with Pydantic models.
+- Use strict schema validation for required parameters and parameter types.
+- Run code through type checking and static analysis.
+- Add sample input files under `data/input/` to verify CLI execution.
+
+## Example Usage
+
+### Input Function Definitions
 
 ```json
 [
@@ -72,23 +121,32 @@ uv run python -m src \
       },
       "required": ["city"]
     }
+  },
+  {
+    "name": "add_numbers",
+    "description": "Add two numbers",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "a": {"type": "integer"},
+        "b": {"type": "integer"}
+      },
+      "required": ["a", "b"]
+    }
   }
 ]
 ```
 
-#### Input Prompts (`function_calling_test.json`)
+### Input Prompts
 
 ```json
 [
-  {
-    "prompt": "What's the weather like in Tokyo?"
-  }
+  {"prompt": "What's the weather like in Tokyo?"},
+  {"prompt": "Add 15 and 27"}
 ]
 ```
 
-### Output Format
-
-The output is saved as a JSON array of results:
+### Expected Output
 
 ```json
 [
@@ -100,141 +158,16 @@ The output is saved as a JSON array of results:
         "city": "Tokyo"
       }
     }
+  },
+  {
+    "prompt": "Add 15 and 27",
+    "function_call": {
+      "name": "add_numbers",
+      "arguments": {
+        "a": 15,
+        "b": 27
+      }
+    }
   }
 ]
 ```
-
-If an error occurs, the result will include an `error` field instead of `function_call`.
-
-## Architecture
-
-### Core Components
-
-- **IOManager**: Handles loading/saving JSON files
-- **LLMWrapper**: Interfaces with OpenAI API
-- **FunctionSelector**: Uses LLM to select appropriate functions
-- **ArgumentExtractor**: Validates function parameters
-- **ConstrainedDecoder**: Parses LLM responses for function calls
-
-### Data Flow
-
-1. Load function definitions and prompts
-2. For each prompt:
-   - Send prompt + available functions to LLM
-   - LLM responds with function call
-   - Extract and validate function call
-   - Save result
-3. Write all results to output file
-
-## Development
-
-### Project Structure
-
-```
-src/
-├── cli.py                 # Command-line interface
-├── io_manager.py          # Input/output operations
-├── __main__.py           # Main entry point
-├── models/               # Data models
-│   ├── function_definitions.py
-│   ├── output_schema.py
-│   └── prompt_request.py
-├── engine/               # Core business logic
-│   ├── argument_extractor.py
-│   └── function_selector.py
-├── llm/                  # LLM integration
-│   ├── constrained_decoder.py
-│   ├── llm_wrapper.py
-│   └── tokenizer_utils.py
-└── utils/                # Utilities
-    ├── errors.py
-    └── logging_utils.py
-```
-
-### Running Tests
-
-```bash
-uv run pytest
-```
-
-### Code Quality
-
-```bash
-# Format code
-uv run ruff format .
-
-# Lint code
-uv run ruff check .
-
-# Type checking
-uv run mypy .
-```
-
-## Examples
-
-### Example 1: Weather Query
-
-**Input Prompt**: "What's the weather in Paris?"
-
-**Expected Output**:
-```json
-{
-  "prompt": "What's the weather in Paris?",
-  "function_call": {
-    "name": "get_weather",
-    "arguments": {
-      "city": "Paris"
-    }
-  }
-}
-```
-
-### Example 2: Math Operation
-
-**Input Prompt**: "Add 15 and 27"
-
-**Expected Output**:
-```json
-{
-  "prompt": "Add 15 and 27",
-  "function_call": {
-    "name": "add_numbers",
-    "arguments": {
-      "a": 15,
-      "b": 27
-    }
-  }
-}
-```
-
-## Error Handling
-
-The system handles various error conditions:
-
-- Invalid JSON files
-- Missing required parameters
-- Unknown functions
-- LLM API failures
-- Network timeouts
-
-Errors are logged and included in the output with descriptive messages.
-
-## Limitations
-
-- Currently only supports OpenAI models
-- Function parameters are validated for basic types only
-- No support for nested function calls
-- Requires internet connection for LLM API calls
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Run the linters: `make lint`
-6. Submit a pull request
-
-## License
-
-This project is open source. See LICENSE file for details.

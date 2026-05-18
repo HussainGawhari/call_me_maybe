@@ -20,35 +20,36 @@ logger = get_logger(__name__)
 
 @click.command()
 @click.option(
+    "--functions_definition",
     "--functions-definition",
     "functions_file",
-    type=click.Path(exists=True, path_type=Path),
-    required=True,
+    default=Path("data/input/functions_definition.json"),
+    type=click.Path(path_type=Path),
     help="Path to functions definition JSON file",
 )
 @click.option(
     "--input",
     "input_file",
-    type=click.Path(exists=True, path_type=Path),
-    required=True,
+    default=Path("data/input/function_calling_tests.json"),
+    type=click.Path(path_type=Path),
     help="Path to input prompts JSON file",
 )
 @click.option(
     "--output",
     "output_file",
+    default=Path("data/output/function_calls.json"),
     type=click.Path(path_type=Path),
-    required=True,
     help="Path to output JSON file",
 )
 @click.option(
-    "--model",
-    default="gpt-4o-mini",
-    help="OpenAI model to use",
+    "--model-name",
+    default="Qwen/Qwen3-0.6B",
+    help="Local SDK model identifier to use",
 )
 @click.option(
-    "--api-key",
-    envvar="OPENAI_API_KEY",
-    help="OpenAI API key (can be set via OPENAI_API_KEY env var)",
+    "--device",
+    default=None,
+    help="Device to run the local model on (cpu, cuda, mps)",
 )
 @click.option(
     "--verbose",
@@ -60,8 +61,8 @@ def main(
     functions_file: Path,
     input_file: Path,
     output_file: Path,
-    model: str,
-    api_key: str | None,
+    model_name: str,
+    device: str | None,
     verbose: bool,
 ) -> None:
     """Call Me Maybe - AI Function Calling System.
@@ -76,7 +77,7 @@ def main(
     try:
         # Initialize components
         io_manager = IOManager()
-        llm_wrapper = LLMWrapper(api_key=api_key, model=model)
+        llm_wrapper = LLMWrapper(model_name=model_name, device=device)
 
         # Load data
         logger.info("Loading function definitions...")

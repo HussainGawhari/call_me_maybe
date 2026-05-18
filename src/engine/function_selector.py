@@ -1,7 +1,5 @@
 """Function selector for choosing appropriate functions."""
 
-from typing import List
-
 from src.llm.llm_wrapper import LLMWrapper
 from src.models.function_definitions import FunctionDefinitions
 from src.models.output_schema import FunctionCall
@@ -12,21 +10,17 @@ logger = get_logger(__name__)
 
 
 class FunctionSelector:
-    """Selects appropriate function for a prompt."""
+    """Selects an appropriate function for a prompt."""
 
     def __init__(self, llm_wrapper: LLMWrapper, function_definitions: FunctionDefinitions) -> None:
-        """Initialize function selector."""
         self.llm = llm_wrapper
         self.functions = function_definitions
-        self.decoder = ConstrainedDecoder(function_definitions)
+        self.decoder = ConstrainedDecoder(self.llm, function_definitions)
 
-    def select_function(self, prompt: str) -> FunctionCall | None:
-        """Select function for the given prompt."""
-        tools = self.functions.to_openai_tools()
-
-        if not tools:
+    def select_function(self, prompt: str) -> FunctionCall:
+        """Select a function for the given prompt."""
+        if not self.functions.functions:
             logger.warning("No functions available")
-            return None
+            raise ValueError("No functions available for selection")
 
-        response = self.llm.call_with_tools(prompt, tools)
-        return self.decoder.extract_function_call(response)
+        return self.decoder.extract_function_call(prompt)

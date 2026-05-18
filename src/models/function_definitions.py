@@ -1,6 +1,6 @@
 """Function definitions models."""
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -39,18 +39,14 @@ class FunctionDefinitions(BaseModel):
         functions = [FunctionDefinition(**func) for func in data]
         return cls(functions=functions)
 
-    def to_openai_tools(self) -> List[Dict[str, Any]]:
-        """Convert to OpenAI tools format."""
-        tools = []
+    @property
+    def function_names(self) -> List[str]:
+        """Return all function names."""
+        return [func.name for func in self.functions]
+
+    def get_function(self, name: str) -> Optional[FunctionDefinition]:
+        """Return a function definition by name."""
         for func in self.functions:
-            tool = {
-                "type": "function",
-                "function": {
-                    "name": func.name,
-                    "description": func.description or "",
-                }
-            }
-            if func.parameters:
-                tool["function"]["parameters"] = func.parameters.model_dump()
-            tools.append(tool)
-        return tools
+            if func.name == name:
+                return func
+        return None

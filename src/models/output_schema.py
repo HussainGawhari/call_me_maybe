@@ -2,14 +2,14 @@
 
 from typing import Any, Dict
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class FunctionCall(BaseModel):
     """A function call result."""
 
     name: str
-    arguments: Dict[str, Any] = {}
+    arguments: Dict[str, Any] = Field(default_factory=dict)
 
 
 class FunctionCallResult(BaseModel):
@@ -23,7 +23,7 @@ class FunctionCallResult(BaseModel):
 class FunctionCallResults(BaseModel):
     """List of function call results."""
 
-    results: list[FunctionCallResult] = []
+    results: list[FunctionCallResult] = Field(default_factory=list)
 
     def to_json(self) -> list[dict[str, Any]]:
         """Convert to JSON serializable format."""
