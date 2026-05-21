@@ -31,15 +31,24 @@ alias deactivate 'test $?_OLD_VIRTUAL_PATH != 0 && setenv PATH "$_OLD_VIRTUAL_PA
 # Unset irrelevant variables.
 deactivate nondestructive
 
+<<<<<<< HEAD
 setenv VIRTUAL_ENV '/home/hgawhari/42/call_me_maybe /.venv'
+=======
+setenv VIRTUAL_ENV '/home/hgawhari/42/call_me_maybe/.venv'
+>>>>>>> refs/remotes/origin/master
 
 set _OLD_VIRTUAL_PATH="$PATH:q"
 setenv PATH "$VIRTUAL_ENV:q/bin:$PATH:q"
 
 
 
+<<<<<<< HEAD
 if ('call_me_maybe ' != "") then
     setenv VIRTUAL_ENV_PROMPT 'call_me_maybe '
+=======
+if ('call-me-maybe' != "") then
+    setenv VIRTUAL_ENV_PROMPT 'call-me-maybe'
+>>>>>>> refs/remotes/origin/master
 else
     setenv VIRTUAL_ENV_PROMPT "$VIRTUAL_ENV:t:q"
 endif

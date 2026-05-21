@@ -79,7 +79,11 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
+<<<<<<< HEAD
 set -gx VIRTUAL_ENV '/home/hgawhari/42/call_me_maybe /.venv'
+=======
+set -gx VIRTUAL_ENV '/home/hgawhari/42/call_me_maybe/.venv'
+>>>>>>> refs/remotes/origin/master
 
 # https://github.com/fish-shell/fish-shell/issues/436 altered PATH handling
 if test (string sub -s 1 -l 1 $FISH_VERSION) -lt 3
@@ -91,8 +95,13 @@ set -gx PATH "$VIRTUAL_ENV"'/bin' $PATH
 
 # Prompt override provided?
 # If not, just use the environment name.
+<<<<<<< HEAD
 if test -n 'call_me_maybe '
     set -gx VIRTUAL_ENV_PROMPT 'call_me_maybe '
+=======
+if test -n 'call-me-maybe'
+    set -gx VIRTUAL_ENV_PROMPT 'call-me-maybe'
+>>>>>>> refs/remotes/origin/master
 else
     set -gx VIRTUAL_ENV_PROMPT (basename "$VIRTUAL_ENV")
 end
