@@ -30,11 +30,6 @@ def parse_args() -> argparse.Namespace:
         default="data/output/function_calls.json",
         help="Path where the function call results should be written.",
     )
-    parser.add_argument(
-        "--model",
-        default="gpt2",
-        help="Hugging Face model name for tokenization and logits.",
-    )
     return parser.parse_args()
 
 
