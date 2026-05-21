@@ -3,17 +3,8 @@
     "name": "fn_add_numbers",
     "description": "Add two numbers together and return their sum.",
     "parameters": {
-<<<<<<< HEAD
       "a": {
         "type": "number"
-=======
-      "type": "object",
-      "properties": {
-        "city": {
-          "type": "string",
-          "description": "The city name"
-        }
->>>>>>> refs/remotes/origin/master
       },
       "b": {
         "type": "number"
@@ -24,7 +15,6 @@
     }
   },
   {
-<<<<<<< HEAD
     "name": "fn_greet",
     "description": "Generate a greeting message for a person by name.",
     "parameters": {
@@ -77,23 +67,5 @@
     "returns": {
       "type": "string"
     }
-=======
-    "name": "add_numbers",
-    "description": "Add two numbers",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "a": {
-          "type": "integer",
-          "description": "The first number"
-        },
-        "b": {
-          "type": "integer",
-          "description": "The second number"
-        }
-      },
-      "required": ["a", "b"]
-    }
->>>>>>> refs/remotes/origin/master
   }
 ]
