@@ -5,32 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "call-me-maybe"
 version = "0.1.0"
-description = "AI Function Calling System"
-readme = "README.md"
+description = "Simple project that links the provided llm_sdk package and data files."
 requires-python = ">=3.11"
 dependencies = [
-    "openai>=1.0.0",
-    "pydantic>=2.0.0",
-    "click>=8.0.0",
+    "torch>=2.0.0",
+    "transformers>=4.40.0",
+    "huggingface-hub>=0.20.0",
 ]
-
-[project.scripts]
-call-me-maybe = "src.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
-
-[tool.ruff]
-line-length = 88
-target-version = "py311"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "C90", "I", "N", "UP", "YTT", "S", "BLE", "FBT", "B", "A", "COM", "C4", "DTZ", "T10", "DJ", "EM", "EXE", "FA", "ISC", "ICN", "G", "INP", "PIE", "T20", "PYI", "PT", "Q", "RSE", "RET", "SLF", "SLOT", "SIM", "TID", "TCH", "INT", "ARG", "PTH", "ERA", "PD", "PGH", "PL", "TRY", "FLY", "NPY", "AIR", "PERF", "FURB", "LOG", "RUF"]
-ignore = ["S101", "S104", "COM812", "ISC001"]
-
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_ignores = true
-disallow_untyped_defs = true
-check_untyped_defs = true

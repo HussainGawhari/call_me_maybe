@@ -1,58 +1,71 @@
 [
   {
-    "name": "get_weather",
-    "description": "Get the current weather for a city",
+    "name": "fn_add_numbers",
+    "description": "Add two numbers together and return their sum.",
     "parameters": {
-      "type": "object",
-      "properties": {
-        "city": {
-          "type": "string",
-          "description": "The city name"
-        },
-        "unit": {
-          "type": "string",
-          "enum": ["celsius", "fahrenheit"],
-          "description": "Temperature unit"
-        }
+      "a": {
+        "type": "number"
       },
-      "required": ["city"]
+      "b": {
+        "type": "number"
+      }
+    },
+    "returns": {
+      "type": "number"
     }
   },
   {
-    "name": "add_numbers",
-    "description": "Add two numbers together",
+    "name": "fn_greet",
+    "description": "Generate a greeting message for a person by name.",
     "parameters": {
-      "type": "object",
-      "properties": {
-        "a": {
-          "type": "number",
-          "description": "First number"
-        },
-        "b": {
-          "type": "number",
-          "description": "Second number"
-        }
-      },
-      "required": ["a", "b"]
+      "name": {
+        "type": "string"
+      }
+    },
+    "returns": {
+      "type": "string"
     }
   },
   {
-    "name": "greet_person",
-    "description": "Greet a person by name",
+    "name": "fn_reverse_string",
+    "description": "Reverse a string and return the reversed result.",
     "parameters": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The person's name"
-        },
-        "style": {
-          "type": "string",
-          "enum": ["formal", "casual"],
-          "description": "Greeting style"
-        }
+      "s": {
+        "type": "string"
+      }
+    },
+    "returns": {
+      "type": "string"
+    }
+  },
+  {
+    "name": "fn_get_square_root",
+    "description": "Calculate the square root of a number.",
+    "parameters": {
+      "a": {
+        "type": "number"
+      }
+    },
+    "returns": {
+      "type": "number"
+    }
+  },
+  {
+    "name": "fn_substitute_string_with_regex",
+    "description": "Replace all occurrences matching a regex pattern in a string.",
+    "parameters": {
+      "source_string": {
+        "type": "string"
       },
-      "required": ["name"]
+      "regex": {
+        "type": "string"
+      },
+      "replacement": {
+        "type": "string"
+      }
+    },
+    "returns": {
+      "type": "string"
     }
   }
 ]
