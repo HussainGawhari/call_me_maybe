@@ -1,44 +1,22 @@
-# -----------------------------
-#  Project Makefile
-# -----------------------------
+# Make configurations
+PYTHON = python3
+UV = uv
 
-PYTHON = uv run python
-SRC = src
+.PHONY: install run debug clean lint
 
-# -----------------------------
-#  Installation
-# -----------------------------
 install:
-    uv sync
+	$(UV) sync
 
-# -----------------------------
-#  Run the program
-# -----------------------------
 run:
-    $(PYTHON) -m $(SRC)
+	$(UV) run python -m src
 
-# -----------------------------
-#  Debug mode
-# -----------------------------
 debug:
-    $(PYTHON) -m pdb -m $(SRC)
+	$(UV) run python -m pdb -m src
 
-# -----------------------------
-#  Clean cache & temp files
-# -----------------------------
 clean:
-    rm -rf __pycache__ */__pycache__ .mypy_cache .pytest_cache
+	rm -rf __pycache__ src/__pycache__ .mypy_cache .pytest_cache
+	find . -type d -name "__pycache__" -exec rm -rf {} +
 
-# -----------------------------
-#  Linting (mandatory)
-# -----------------------------
 lint:
-    flake8 .
-    mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-
-# -----------------------------
-#  Strict linting (optional)
-# -----------------------------
-lint-strict:
-    flake8 .
-    mypy . --strict
+	$(UV) run flake8 src/
+	$(UV) run mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs src/

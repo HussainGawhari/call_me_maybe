@@ -1,24 +1,43 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Dict, List, Literal, Optional
+
+from pydantic import BaseModel, Field
 
 
-def validate_function_definitions(definitions: list[dict[str, Any]]) -> None:
-    if not isinstance(definitions, list):
-        raise ValueError("Function definitions must be a list of objects.")
-    for definition in definitions:
-        if not isinstance(definition, dict):
-            raise ValueError("Each function definition must be a dict.")
-        if "name" not in definition or "parameters" not in definition:
-            raise ValueError("Each function definition must include 'name' and 'parameters'.")
+ParameterType = Literal["string", "number", "boolean", "integer"]
 
 
-def validate_function_calling_tests(items: list[dict[str, Any]]) -> None:
-    if not isinstance(items, list):
-        raise ValueError("Function calling tests must be a list of objects.")
-    for item in items:
-        if not isinstance(item, dict):
-            raise ValueError("Each test item must be a dict.")
-        if "prompt" not in item:
-            raise ValueError("Each test item must include a 'prompt'.")
+class ParameterSchema(BaseModel):
+    type: ParameterType
+
+
+class FunctionDefinition(BaseModel):
+    name: str
+    description: str
+    parameters: Dict[str, ParameterSchema] = Field(default_factory=dict)
+    returns: Dict[str, ParameterType] = Field(default_factory=dict)
+
+
+class FunctionsList(BaseModel):
+    """Root wrapper for parsing the functions array."""
+    functions: List[FunctionDefinition]
+
+
+class SingleTestPrompt(BaseModel):
+    """Schema for a single test case prompt."""
+    id: Optional[int] = None
+    prompt: str
+
+
+class TestPromptsList(BaseModel):
+    """Root wrapper for parsing the test prompts array."""
+    tests: List[SingleTestPrompt]
+
+
+class FunctionCallResult(BaseModel):
+    """Schema ensuring the exact output matching specifications."""
+    prompt: str
+    name: str
+    parameters: Dict[str, Any]
