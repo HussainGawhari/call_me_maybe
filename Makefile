@@ -1,7 +1,8 @@
 # Make configurations
 PYTHON = python3
 UV = uv
-
+export UV_CACHE_DIR=/goinfre/hgawhari/
+export HF_HOME=/goinfre/hgawhari/huggingface
 .PHONY: install run debug clean lint
 
 install:
