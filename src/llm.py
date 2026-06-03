@@ -3,8 +3,14 @@ import numpy as np
 from typing import List, Tuple, Dict, Set
 # Import the school-provided wrapper directly
 from src.validator import FunctionDefinition
+from src.llm_sdk.llm_sdk import Small_LLM_Model
 
-from llm_sdk.llm_sdk import Small_LLM_Model   # type: ignore
+# try:
+#     from src.llm_sdk.llm_sdk import Small_LLM_Model
+#     print("Import successful")
+# except Exception as e:
+#     print(type(e).__name__)
+#     print(e)
 
 
 class LocalLLM:
@@ -75,7 +81,7 @@ class ConstrainedDecoder:
     to force output formatting to strictly match the valid target schema.
     """
 
-    def __init__(self, model: Small_LLM_Model) -> None:
+    def __init__(self, model: LocalLLM) -> None:
         self.llm = LocalLLM()
         
         # Pre-compile character sets for speed optimization during logit filtering
@@ -86,11 +92,12 @@ class ConstrainedDecoder:
                 self.digit_tokens.add(tok_id)
 
     def generate_json_constrained(
-        self, 
-        prompt: str, 
+        self,
+        prompt: str,
         allowed_funcs: List[FunctionDefinition]
     ) -> str:
-        """Guides the generation process, modifying probabilities to ensure syntactical validity."""
+        """Guides the generation process, modifying probabilities to ensure
+          syntactical validity."""
         # Escape quotes in prompt to avoid breaking the surrounding JSON syntax
         escaped_prompt = prompt.replace('"', '\\"')
         
