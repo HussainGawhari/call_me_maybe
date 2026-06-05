@@ -1,11 +1,6 @@
-import argparse
-import json
-import os
+from argparse import ArgumentParser, Namespace
 import sys
-from typing import List, Dict, Any
-
 from src.parser import load_and_validate_inputs
-from src.validator import FunctionCallResult
 from src.llm import LocalLLM
 
 
@@ -16,33 +11,65 @@ from src.llm import LocalLLM
 # except ImportError:
 #     print(f"there is a problem with import {ImportError}")
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="AI Function Calling System"
+def parse_args() -> Namespace:
+
+    parser = ArgumentParser(
+        prog="python -m src",
+        description="A 42 project realised by hgawhari.",
     )
 
+    # Functions definitions
     parser.add_argument(
-        "--functions_definition",
-        default="data/input/functions_definition.json",
-        help="Path to the JSON file containing available functions.",
+        '-d', '--functions_definition',
+        help='Path of the functions definitions file.',
+        default='data/input/functions_definition.json',
+        required=False
     )
 
+    # Input file (prompts)
     parser.add_argument(
-        "--input",
-        default="data/input/function_calling_tests.json",
-        help="Path to the JSON file containing natural language prompts.",
+        '-i', '--input',
+        help='Path of the prompt (input) file.',
+        default='data/input/function_calling_tests.json',
+        required=False
     )
 
+    # Output file
     parser.add_argument(
-        "--output",
-        default="data/output/function_calling_results.json",
-        help="Path where validated JSON outputs must be written.",
+        '-o', '--output',
+        help='Path of the output file.',
+        default='data/output/function_calling_result.json',
+        required=False
+    )
+
+    # Verbose
+    parser.add_argument(
+        '-v', '--visualize',
+        action='store_true',
+        help='Activate vizualisation.',
+        required=False
+    )
+
+    # Model
+    parser.add_argument(
+        '-m', '--model',
+        help='Name of the used model.',
+        default='Qwen/Qwen3-0.6B',
+        required=False
+    )
+
+    # Device
+    parser.add_argument(
+        '--device',
+        help='Physical accelerator (mps, cuda, cpu)',
+        default='cpu',
+        required=False
     )
 
     return parser.parse_args()
 
 
-def main() -> None:
+def main():
     args = parse_args()
 
     print("==================================================")
