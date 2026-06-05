@@ -8,6 +8,7 @@ from src.PromptProcessor import PromptProcessor
 
 
 def main() -> None:
+    print("🚀 Starting the function execution process...")
     try:
         args = parse_args()
     except Exception as e:
