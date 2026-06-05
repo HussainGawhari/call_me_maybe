@@ -77,9 +77,11 @@ def main() -> None:
     # 2. Initialize the Model and our Constrained Decoder
     try:
         model = LocalLLM()
-        tokens, input_id = model.tokenize(validated_prompts)
-        print(tokens)
-        print(input_id)
+        if validated_prompts:
+            prompt_text = validated_prompts[0].prompt
+            tokens, input_id = model.tokenize(prompt_text)
+            print(tokens)
+            print(input_id)
 
     except Exception as e:
         print(

@@ -1,5 +1,6 @@
 # Ignore generated output and local environment files
 data/output/
 .venv/
+venv/
 __pycache__/
 *.pyc

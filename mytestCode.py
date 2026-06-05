@@ -27,7 +27,7 @@ class LocalLLM:
         # Accept either a model instance or a model name string
         if isinstance(model, str):
             try:
-                from src.llm_sdk.llm_sdk import (
+                from llm_sdk.llm_sdk import (
                     Small_LLM_Model as _SmallLLMModel  # type: ignore
                 )
             except ImportError as exc:
@@ -444,7 +444,7 @@ from src.validator import FunctionCallResult
 
 # Mock/Import SDK Wrapper as specified in callmelaybe.pdf
 try:
-    from src.llm_sdk.llm_sdk import Small_LLM_Model  # type: ignore
+    from llm_sdk.llm_sdk import Small_LLM_Model  # type: ignore
 
 except ImportError:
     # A lightweight local mock fallback class for mypy validation

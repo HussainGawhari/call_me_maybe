@@ -3,10 +3,10 @@ import numpy as np
 from typing import List, Tuple, Dict, Set
 # Import the school-provided wrapper directly
 from src.validator import FunctionDefinition
-from src.llm_sdk.llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 
 # try:
-#     from src.llm_sdk.llm_sdk import Small_LLM_Model
+#     from llm_sdk.llm_sdk import Small_LLM_Model
 #     print("Import successful")
 # except Exception as e:
 #     print(type(e).__name__)
