@@ -10,6 +10,7 @@ from src.PromptProcessor import PromptProcessor
 def main() -> None:
     print("🚀 Starting the function execution process...")
     try:
+        # This project has been created as part of the 42 curriculum by 
         args = parse_args()
     except Exception as e:
         print(f'Invalid arguments. Please use --help to get help.'

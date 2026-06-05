@@ -1,6 +1,5 @@
 This is 42 project that has been achieved by ghawhari
 call me maybe — AI Function Calling with Constrained Decoding
-
 This project has been created as part of the 42 curriculum by .
 
 Description
