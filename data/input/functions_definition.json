@@ -67,5 +67,13 @@
     "returns": {
       "type": "string"
     }
+  },
+  {
+  "name": "fn_no_match",
+  "description": "Use when none of the available functions can satisfy the user request.",
+  "parameters": {},
+  "returns": {
+    "type": "null"
   }
+}
 ]

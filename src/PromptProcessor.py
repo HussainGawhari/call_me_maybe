@@ -61,13 +61,18 @@ class PromptProcessor():
         available_functions = self.get_available_functions()
 
         function_progress = ''
-        while True:
+        max_iterations = len(prompt.prompt)
+        iterations = 0
+
+        while iterations < max_iterations:
+            iterations += 1
             # Prompt creation
             prompt_message = 'Here are the different functions available: ' + \
                 f'{available_functions}. ' + \
                 f'To resolve the prompt, "{prompt.prompt}".'
 
             # Token generator
+            matched_any = False
             for generation in self.__llm.predict_multiple_tokens(
                 prompt_message=prompt_message,
                     previous_tokens=function_progress):
@@ -83,7 +88,15 @@ class PromptProcessor():
                 elif len(remaining_functions) > 1 and generation != '':
                     function_progress = function_progress + generation
                     available_functions = remaining_functions
+                    matched_any = True
                     break
+            
+            # If no progress was made, return the first available function
+            if not matched_any or len(available_functions) == 0:
+                return self.get_available_functions()[0]['name']
+        
+        # Fallback if max iterations reached
+        return self.get_available_functions()[0]['name']
 
     def generate_parameters(self, prompt_message: SingleTestPrompt,
                             function_name: str) -> Dict[Any, Any]:
@@ -103,10 +116,11 @@ class PromptProcessor():
                 previous_gen = previous_gen + arg +\
                     '=' + str(output[arg]) + '\n'
             previous_gen = previous_gen + param + '='
-            if definition.parameters[param]['type'] == 'string':
+            param_type = definition.parameters[param].type
+            if param_type == 'string':
                 output[param] = self.generate_str_parameter(
                     prompt_message, definition, previous_gen)
-            elif definition.parameters[param]['type'] == 'number':
+            elif param_type == 'number':
                 output[param] = self.generate_int_parameter(
                     prompt_message, definition, previous_gen)
         return output
@@ -131,7 +145,13 @@ class PromptProcessor():
             " custom fields."
 
         argument_progress = ''
-        while True:
+        max_iterations = 10
+        iterations = 0
+        
+        while iterations < max_iterations:
+            iterations += 1
+            made_progress = False
+            
             for generation in self.__llm.predict_multiple_tokens(
                 prompt_message=prompt,
                     previous_tokens=previous_gen+argument_progress):
@@ -165,6 +185,8 @@ class PromptProcessor():
                     continue
 
                 argument_progress = argument_progress + generation
+                made_progress = True
+                
                 if '\n' in argument_progress:
                     argument_progress = argument_progress.split('\n')[0]
                     if argument_progress is None:
@@ -174,6 +196,19 @@ class PromptProcessor():
                     except ValueError:
                         argument_progress = ''
                 break
+            
+            # If no progress made, return whatever we have
+            if not made_progress:
+                try:
+                    return float(argument_progress) if argument_progress else 0.0
+                except ValueError:
+                    return 0.0
+        
+        # Fallback after max iterations
+        try:
+            return float(argument_progress) if argument_progress else 0.0
+        except ValueError:
+            return 0.0
 
     def generate_str_parameter(self, prompt_message: SingleTestPrompt,
                                function: FunctionDefinition,
@@ -195,7 +230,11 @@ class PromptProcessor():
             "parameter. Keep it concise and don't add custom fields."
 
         argument_progress = ''
-        while '\n' not in argument_progress:
+        max_tokens = 64
+        token_count = 0
+        
+        while '\n' not in argument_progress and token_count < max_tokens:
+            token_count += 1
             generation = self.__llm.predict_token(
                 prompt_message=prompt,
                 previous_tokens=previous_gen + argument_progress
@@ -207,6 +246,7 @@ class PromptProcessor():
 
             if '\n' in argument_progress:
                 return argument_progress.split('\n')[0]
+        
         return argument_progress
 
     def get_prompts(self) -> List[SingleTestPrompt]:

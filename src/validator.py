@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
-ParameterType = Literal["string", "number", "boolean", "integer"]
+ParameterType = Literal["string", "number", "boolean", "integer", "null"]
 
 
 class ParameterSchema(BaseModel):
@@ -18,6 +18,14 @@ class FunctionDefinition(BaseModel):
     description: str
     parameters: Dict[str, ParameterSchema] = Field(default_factory=dict)
     returns: Dict[str, ParameterType] = Field(default_factory=dict)
+    
+    @property
+    def full_definition(self) -> str:
+        """Generate a string representation of the full function definition."""
+        params_str = ", ".join(
+            f"{name}: {schema.type}" for name, schema in self.parameters.items()
+        )
+        return f"def {self.name}({params_str}): {self.description}"
 
 
 class FunctionsList(BaseModel):

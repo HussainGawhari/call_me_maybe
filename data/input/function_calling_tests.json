@@ -31,5 +31,15 @@
   },
   {
     "prompt": "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'"
+  },
+  {
+    "prompt": "let me know if you can call a function with the name that does not exist in the functions definition file"
+  },
+  {
+    "prompt": "let's greet Hussain and then add 5 and 10 and then reverse the string 'call me maybe'"
+  },
+  {
+    "prompt": "easy to say hi to Hussain"
   }
+
 ]

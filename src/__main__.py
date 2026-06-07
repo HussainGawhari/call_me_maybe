@@ -43,16 +43,16 @@ def main() -> None:
     try:
         llm = LocalLLM(model_name=args.model, device=args.device)
     except Exception as e:
-        print('\033[0;31m Error when loading the model. '
+        print('\033[0;33m Error when loading the model. '
               'Please make sure to provide a correct model name/device. '
               f'Details: {e}', file=sys.stderr)
         exit(1)
 
-        processor = PromptProcessor(
-                validated_prompts[0].prompt,
-                validated_funcs,
-                llm
-        )
+    processor = PromptProcessor(
+        validated_prompts,
+        validated_funcs,
+        llm
+    )
     # print(type(validated_prompts))
     print(validated_prompts)
 
