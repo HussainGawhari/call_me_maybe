@@ -1,6 +1,6 @@
 [
   {
-    "prompt": "What is the sum of 2 and 3?"
+    "prompt": "What is the sum of 2.55 and 3.0?"
   },
   {
     "prompt": "What is the sum of 265 and 345?"
@@ -18,7 +18,7 @@
     "prompt": "Reverse the string 'world'"
   },
   {
-    "prompt": "What is the square root of 16?"
+    "prompt": "What is the square root of 16.99?"
   },
   {
     "prompt": "Calculate the square root of 144"
@@ -33,13 +33,7 @@
     "prompt": "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'"
   },
   {
-    "prompt": "let me know if you can call a function with the name that does not exist in the functions definition file"
-  },
-  {
-    "prompt": "let's greet Hussain and then add 5 and 10 and then reverse the string 'call me maybe'"
-  },
-  {
-    "prompt": "easy to say hi to Hussain"
+    "prompt": "let if you can call a function with the name that does not exist in the functions definition file"
   }
 
 ]

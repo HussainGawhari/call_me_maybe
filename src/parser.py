@@ -1,17 +1,10 @@
-
 from pathlib import Path
 from typing import Tuple
 import json
-
-from pydantic import ValidationError
-
-
-# Import the models we created above
 from src.validator import (
         FunctionDefinition,
         SingleTestPrompt,
-        TestPromptsList,
-        FunctionCallResult
+        ValidationErrorWithContext,
 )
 
 
@@ -19,9 +12,9 @@ def load_and_validate_inputs(
         functions_path: str,
         tests_path: str
         ) -> Tuple[list[FunctionDefinition], list[SingleTestPrompt]]:
-    """Loads input JSON files and strictly validates them using Pydantic.
-
-        Handles exceptions gracefully to prevent program crashes.
+    """
+    Loads input JSON files and strictly validates them using Pydantic.
+    Handles exceptions gracefully to prevent program crashes.
     """
     # 1. Validate paths exist
     fn_file = Path(functions_path)
@@ -62,6 +55,6 @@ def load_and_validate_inputs(
     except json.JSONDecodeError as e:
         print(f"[CRITICAL ERROR] Failed to parse file as valid JSON: {e}")
         raise
-    except ValidationError as e:
+    except ValidationErrorWithContext as e:
         print(f"[CRITICAL ERROR] Input file schema layout is invalid:\n{e}")
         raise

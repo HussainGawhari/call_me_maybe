@@ -1,18 +1,37 @@
 # Make configurations
 PYTHON = python3
 UV = uv
-# export UV_CACHE_DIR=/goinfre/hgawhari/
-# export HF_HOME=/goinfre/hgawhari/huggingface
-.PHONY: install run debug clean lint
+export UV_CACHE_DIR=/goinfre/hgawhari/
+export HF_HOME=/goinfre/hgawhari/huggingface
+
+.PHONY: help install run debug clean fclean lint
+
+help:
+	@echo "Usage:"
+	@echo "  make run ARGS='<options>'"
+	@echo ""
+	@echo "Options:"
+	@echo "  -d, --functions_definition <file>  Functions definition JSON"
+	@echo "      Default: data/input/functions_definition.json"
+	@echo "  -i, --input <file>                 Input prompts JSON"
+	@echo "      Default: data/input/function_calling_tests.json"
+	@echo "  -m, --model <name>                 Model name"
+	@echo "      Default: Qwen/Qwen3-0.6B"
+	@echo "      Example: Qwen/Qwen3-4B"
+	@echo ""
+	@echo "Examples:"
+	@echo "  make run"
+	@echo "  make run ARGS='-i my_input.json -o result.json'"
+
 
 install:
 	$(UV) sync
 
+debug:
+	$(UV) run python -m pdb -m src $(ARGS)
+
 run:
 	$(UV) run python -m src
-
-debug:
-	$(UV) run python -m pdb -m src
 
 clean:
 	rm -rf __pycache__ src/__pycache__ .mypy_cache .pytest_cache
