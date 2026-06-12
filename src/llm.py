@@ -77,7 +77,7 @@ class LocalLLM:
             generated += token
 
 
-class PromptProcessor():
+class ConstrainedDecoding:
     """ Object specialized in prompts processing """
     def __init__(self,
                  prompts: list[SingleTestPrompt],

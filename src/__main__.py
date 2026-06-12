@@ -5,7 +5,8 @@ from src.cli import parse_args
 from src.parser import load_and_validate_inputs
 from src.llm import LocalLLM
 from pathlib import Path
-from src.llm import PromptProcessor
+from src.llm import ConstrainedDecoding
+from src.validator import FunctionCallResult
 
 
 def main() -> None:
@@ -40,18 +41,38 @@ def main() -> None:
               f'Details: {e}', file=sys.stderr)
         exit(1)
 
-    process = PromptProcessor(
+    process = ConstrainedDecoding(
         validated_prompts,
         validated_funcs,
         llm
     )
-    output = process.process()
+    output: FunctionCallResult = process.process()
     try:
+        validation_result = FunctionCallResult.model_validate
+        # validated_output = [
+        #     validation_result(res).model_dump()
+        #     for res in output
+        # ]
+
+        validated_output = []
+
+        for res in output:
+            if res.get("name") is None:
+                continue
+            if res.get("name") == "fn_no_match":
+                continue
+
+            validated_output.append(
+                validation_result(res).model_dump()
+            )
         Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-        with open(args.output, 'w') as output_file:
-            # Add indent=4 (or 2) to format the JSON nicely
-            # Add ensure_ascii=False if your prompts contain non-English
-            json.dump(output, output_file, indent=4, ensure_ascii=False)
+        with open(args.output, "w") as output_file:
+            json.dump(
+                validated_output,
+                output_file,
+                indent=4,
+                ensure_ascii=False,
+            )
     except Exception as e:
         print('\033[0;31m Could not write to the json output. '
               f'More details: {e}')

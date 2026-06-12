@@ -1,0 +1,238 @@
+## Testing Strategy
+
+The implementation was validated using the following edge-case scenarios.
+
+### 1. Empty Parameters
+
+Verifies that functions with no parameters are generated correctly and that the decoder properly closes the JSON object.
+
+#### Function Definition
+
+```json
+{
+    "name": "fn_get_time",
+    "parameters": {}
+}
+```
+
+#### Prompt
+
+```text
+What time is it?
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "What time is it?",
+    "name": "fn_get_time",
+    "arguments": {}
+}
+```
+
+---
+
+### 2. Numeric Values
+
+Verifies correct generation of integer and floating-point parameters.
+
+#### Function Definition
+
+```json
+{
+    "name": "fn_add_numbers",
+    "parameters": {
+        "a": "integer",
+        "b": "integer"
+    }
+}
+```
+
+#### Prompt
+
+```text
+Add 125 and -37
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "Add 125 and -37",
+    "name": "fn_add_numbers",
+    "arguments": {
+        "a": 125,
+        "b": -37
+    }
+}
+```
+
+---
+
+### 3. Boolean Values
+
+Verifies that only valid boolean literals (`true` and `false`) can be generated.
+
+#### Function Definition
+
+```json
+{
+    "name": "fn_set_alarm",
+    "parameters": {
+        "enabled": "boolean"
+    }
+}
+```
+
+#### Prompt
+
+```text
+Disable the alarm
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "Disable the alarm",
+    "name": "fn_set_alarm",
+    "arguments": {
+        "enabled": false
+    }
+}
+```
+
+---
+
+### 4. Long Strings
+
+Verifies that long string values remain valid and properly quoted.
+
+#### Function Definition
+
+```json
+{
+    "name": "fn_summarize",
+    "parameters": {
+        "text": "string"
+    }
+}
+```
+
+#### Prompt
+
+```text
+Summarize the following text: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua...
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "...",
+    "name": "fn_summarize",
+    "arguments": {
+        "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua..."
+    }
+}
+```
+
+---
+
+### 5. Multiple Function Definitions
+
+Verifies correct function selection when several functions are available.
+
+#### Function Definitions
+
+```json
+[
+    {
+        "name": "fn_add_numbers",
+        "parameters": {
+            "a": "integer",
+            "b": "integer"
+        }
+    },
+    {
+        "name": "fn_translate",
+        "parameters": {
+            "text": "string",
+            "language": "string"
+        }
+    },
+    {
+        "name": "fn_get_weather",
+        "parameters": {
+            "city": "string"
+        }
+    }
+]
+```
+
+#### Prompt
+
+```text
+Translate "hello world" to French
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "Translate \"hello world\" to French",
+    "name": "fn_translate",
+    "arguments": {
+        "text": "hello world",
+        "language": "French"
+    }
+}
+```
+
+---
+
+### 6. Similar Function Name Prefixes
+
+Verifies that prefix matching correctly distinguishes between functions sharing common prefixes.
+
+#### Function Definitions
+
+```json
+[
+    {
+        "name": "fn_get_weather",
+        "parameters": {
+            "city": "string"
+        }
+    },
+    {
+        "name": "fn_get_weather_forecast",
+        "parameters": {
+            "city": "string",
+            "days": "integer"
+        }
+    }
+]
+```
+
+#### Prompt
+
+```text
+Show me the weather forecast for Paris for the next 5 days
+```
+
+#### Expected Output
+
+```json
+{
+    "prompt": "Show me the weather forecast for Paris for the next 5 days",
+    "name": "fn_get_weather_forecast",
+    "arguments": {
+        "city": "Paris",
+        "days": 5
+    }
+}
+```
+
+This test ensures that the decoder does not prematurely terminate at `fn_get_weather` when a longer valid function name remains possible.
