@@ -46,9 +46,9 @@ def load_and_validate_inputs(
         validated_tests = [validate_test(obj) for obj in raw_tests]
 
         # Assign sequential IDs to prompt cases when not provided.
-        for idx, prompt_case in enumerate(validated_tests, start=1):
-            if prompt_case.id is None:
-                prompt_case.id = idx
+        # for idx, prompt_case in enumerate(validated_tests, start=1):
+        #     if prompt_case.id is None:
+        #         prompt_case.id = idx
 
         return validated_functions, validated_tests
 

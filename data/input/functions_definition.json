@@ -1,19 +1,5 @@
 [
   {
-  
-  "name": "fn_add_nums",
-  "description": "add the numbers",
-  "parameters": {
-    "a": {
-      "type": "number"
-    },
-    "b": {
-      "type": "number"
-      }
-    }
-  
-  },
-  {
     "name": "fn_add_numbers",
     "description": "Add two numbers together and return their sum.",
     "parameters": {
@@ -81,13 +67,5 @@
     "returns": {
       "type": "string"
     }
-  },
-  {
-  "name": "fn_no_match",
-  "description": "Use when none of the available functions can satisfy the user request.",
-  "parameters": {},
-  "returns": {
-    "type": "null"
   }
-}
 ]

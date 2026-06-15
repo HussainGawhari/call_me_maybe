@@ -39,14 +39,14 @@ def main() -> None:
         print('\033[0;33m Error when loading the model. '
               'Please make sure to provide a correct model name/device. '
               f'Details: {e}', file=sys.stderr)
-        exit(1)
+        sys.exit(1)
 
     process = ConstrainedDecoding(
         validated_prompts,
         validated_funcs,
         llm
     )
-    output: FunctionCallResult = process.process()
+    output = process.process()
     try:
         validation_result = FunctionCallResult.model_validate
         # validated_output = [

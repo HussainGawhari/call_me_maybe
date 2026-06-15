@@ -56,7 +56,7 @@ class LocalLLM:
         token = probabilities.index(sorted_tokens[skip])
 
         # Return the highest probability token
-        return self.model.decode(token)
+        return self.model.decode([token])
 
     def predict_multiple_tokens(
         self,
@@ -64,7 +64,7 @@ class LocalLLM:
         previous_tokens: str = '',
         max_tokens: int = 32,
     ) -> Iterator[str]:
-        """Yield tokens sequentially from the model for a prompt."""
+        """ Generate tokens sequentially from the model for a prompt."""
         generated = ''
         for _ in range(max_tokens):
             token = self.predict_token(
@@ -134,16 +134,22 @@ class ConstrainedDecoding:
         available_functions = self.get_available_functions()
 
         function_progress = ''
-        max_iterations = len(prompt.prompt)
+        max_iterations = 32
         iterations = 0
 
         while iterations < max_iterations:
             iterations += 1
             # Prompt creation
-            prompt_message = 'Here are the different functions available: ' + \
-                f'{available_functions}. ' + \
-                f'To resolve the prompt, "{prompt.prompt}".'
-
+            prompt_message = f"""
+            Available functions:
+            {available_functions}
+            User request:
+            {prompt.prompt}
+            Output ONLY the name of the best function to solve the request.
+            Do not explain.
+            Do not output arguments.
+            Output only one function name.
+            """
             # Token generator
             matched_any = False
             for generation in self.__llm.predict_multiple_tokens(
@@ -195,9 +201,11 @@ class ConstrainedDecoding:
             if param_type == 'string':
                 output[param] = self.generate_str_parameter(
                     prompt_message, definition, previous_gen)
-            elif param_type == 'number':
+
+            elif param_type == 'number' or param_type == 'integer':
                 output[param] = self.generate_int_parameter(
                     prompt_message, definition, previous_gen)
+
         return output
 
     def generate_int_parameter(
@@ -242,7 +250,7 @@ class ConstrainedDecoding:
             try:
                 val = float(match.group(0))
                 # 3. Check if it's a whole number (5.0 -> True, 5.5 -> False)
-                return int(val) if val.is_integer() else val
+                return val
             except ValueError:
                 return 0
 
@@ -263,11 +271,29 @@ class ConstrainedDecoding:
         Returns:
             str: string generated
         """
-        prompt = f"To solve the prompt {prompt_message}, you" + \
-            " will use the following function:" + \
-            f" {function.full_definition}. Provide each " + \
-            "parameter. Keep it concise and don't add custom fields."
 
+        prompt = f"""
+        User request:
+        {prompt_message}
+
+        Function:
+        {function.full_definition}
+
+        TASK:
+        Extract ONLY the exact argument value for the next parameter.
+
+        STRICT RULES:
+        - Copy text EXACTLY as it appears in the user request.
+        - Do NOT change capitalization (john must stay john).
+        - Do NOT add or remove quotes.
+        - Do NOT paraphrase or interpret meaning.
+        - Do NOT normalize numbers or text.
+        - Do NOT guess or “improve” values.
+        - Output ONLY the raw value (no JSON, no labels, no explanation).
+
+        If the value is a quoted string in the prompt, remove the outer quotes
+        but keep inner content unchanged.
+        """.strip()
         argument_progress = ''
         max_tokens = 64
         token_count = 0
@@ -278,15 +304,18 @@ class ConstrainedDecoding:
                 prompt_message=prompt,
                 previous_tokens=previous_gen + argument_progress
             )
-            if generation == '':
-                return argument_progress
+            if not generation:
+                break
 
             argument_progress = argument_progress + generation
+            result = argument_progress.strip()
+            result = argument_progress.strip()
 
-            if '\n' in argument_progress:
-                return argument_progress.split('\n')[0]
+        if len(result) >= 2:
+            if result[0] == result[-1] and result[0] in ("'", '"'):
+                result = result[1:-1]
 
-        return argument_progress
+        return result
 
     def get_prompts(self) -> List[SingleTestPrompt]:
         """ Getter function for the PromptProcessor.__prompts """

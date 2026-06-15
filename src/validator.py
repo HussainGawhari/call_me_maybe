@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, ValidationError  # type: ignore
+from pydantic import BaseModel, Field, ValidationError
 
 
 ParameterType = Literal["string", "number", "boolean", "integer", "null"]
@@ -37,7 +37,7 @@ class FunctionsList(BaseModel):
 
 class SingleTestPrompt(BaseModel):
     """Schema for a single test case prompt."""
-    id: Optional[int] = None
+    # id: Optional[int] = None
     prompt: str
 
 
@@ -58,6 +58,12 @@ class ValidationErrorWithContext(ValidationError):
     Custom ValidationError that includes additional
     context for better debugging.
     """
-    def __init__(self, errors, model, context=None):
+
+    def __init__(
+            self,
+            errors: List[Any],
+            model: Any,
+            context: Optional[Any] = None
+            ) -> None:
         super().__init__(errors, model)
         self.context = context
